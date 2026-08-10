@@ -139,13 +139,13 @@ POLL_INTERVAL="1"
 
 ## Known limitations and TODOS
 
-- Process detection uses `pgrep -x` against the desktop process name,
+- [x] ~~Process detection uses `pgrep -x` against the desktop process name,
   which can match a stale/crashed process from a previous session rather
-  than confirming a genuinely new login.
+  than confirming a genuinely new login.~~
 
-- Only tested against systemd-managed display managers; the
+- [ ] Only tested against systemd-managed display managers; the
   `systemctl restart display-manager.service` step assumes that alias is
   configured correctly on the target system.
 
-- No locking - running this script twice concurrently against the same
-  host will race on the same config file.
+- [x] ~~No locking - running this script twice concurrently against the same
+  host will race on the same config file.~~
