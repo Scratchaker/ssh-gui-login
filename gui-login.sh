@@ -45,6 +45,9 @@ $CONFIG_FILE_TEMPLATE
 EOF
 log "Config written to $AUTOLOGIN_CONFIG_FILE"
 
+# Store alredy running desktop processes
+mapfile -t pre_pids < <(pgrep -u "$GUI_LOGIN_USER" -x "$DESKTOP_PROCESS")
+
 # Restart display manager service
 log "Restarting Display Manager"
 systemctl restart display-manager.service
@@ -53,12 +56,15 @@ systemctl restart display-manager.service
 log "Waiting for $DESKTOP_PROCESS to start for user: $GUI_LOGIN_USER"
 session_started=false
 for i in $(seq 1 "$WAIT_TIMEOUT"); do
-    if pgrep -u "$GUI_LOGIN_USER" -x "$DESKTOP_PROCESS" > /dev/null; then
-        log "$DESKTOP_PROCESS detected after ${i}s, waiting ${GRACE_PERIOD}s grace period"
-        sleep "$GRACE_PERIOD"
-        session_started=true
-        break
-    fi
+    mapfile -t current_pids < <(pgrep -u "$GUI_LOGIN_USER" -x "$DESKTOP_PROCESS")
+    for pid in "${current_pids[@]}"; do
+        if [[ ! " ${pre_pids[*]} " =~ " ${pid} " ]]; then
+            log "$DESKTOP_PROCESS detected after ${i}s (new PID $pid), waiting ${GRACE_PERIOD}s grace period"
+            sleep "$GRACE_PERIOD"
+            session_started=true
+            break 2
+        fi
+    done
     sleep "$POLL_INTERVAL"
 done
 
