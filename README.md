@@ -137,15 +137,5 @@ POLL_INTERVAL="1"
 `SESSION` must match a valid `.desktop` file name (without extension) in
 `/usr/share/xsessions`.
 
-## Known limitations and TODOS
-
-- [x] ~~Process detection uses `pgrep -x` against the desktop process name,
-  which can match a stale/crashed process from a previous session rather
-  than confirming a genuinely new login.~~
-
-- [ ] Only tested against systemd-managed display managers; the
-  `systemctl restart display-manager.service` step assumes that alias is
-  configured correctly on the target system.
-
-- [x] ~~No locking - running this script twice concurrently against the same
-  host will race on the same config file.~~
+## Init system support
+The script currently supports **systemd only** and assumes there is a **symlink** pointing `display-manager.service` to the current display manager service file, though it can be easily adapted to other systems by editing the `systemctl restart display-manager.service` line with the **command to restart the display manager**.
