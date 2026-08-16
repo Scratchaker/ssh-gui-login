@@ -39,10 +39,14 @@ the top of the script and can be edited directly if needed.
 ## Usage
 
 After configuring the script, [user](#configuration), [display manager and desktop environment](#display-manager-support).
+
+To log into a graphical session via ssh you can run the following, replacing `user` with the user to log in as and `target-host` with the address to the machine to log in to.
 ```
-scp gui-login.sh root@target-host:/root/
-ssh root@target-host 'bash /root/gui-login.sh'
+scp gui-login.sh user@target-host:/home/user/
+ssh -t user@target-host 'sudo GUI_LOGIN_USER=user bash /home/user/gui-login.sh'
 ```
+
+The script should also work in other scenarios as long as you configure it correctly and run it as root.
 
 ## Display manager support
 
