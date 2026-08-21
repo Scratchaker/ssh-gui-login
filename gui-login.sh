@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # Configuration
 GUI_LOGIN_USER="${GUI_LOGIN_USER:-user}"
@@ -33,6 +34,14 @@ if ! flock -n 200; then
     exit 1
 fi
 
+# Remove temporary files and cleanup on any exit type
+exitcleanup() {
+    log "Cleanig up..."
+    rm -f "$AUTOLOGIN_CONFIG_FILE" "$LOCK_FILE"
+}
+trap exitcleanup EXIT
+
+
 # Write config file
 log "Writing autologin config for user: $GUI_LOGIN_USER"
 mkdir -p "$AUTOLOGIN_CONFIG_DIR"
@@ -46,7 +55,7 @@ EOF
 log "Config written to $AUTOLOGIN_CONFIG_FILE"
 
 # Store alredy running desktop processes
-mapfile -t pre_pids < <(pgrep -u "$GUI_LOGIN_USER" -x "$DESKTOP_PROCESS")
+mapfile -t pre_pids < <(pgrep -u "$GUI_LOGIN_USER" -x "$DESKTOP_PROCESS" || true)
 
 # Restart display manager service
 log "Restarting Display Manager"
@@ -56,7 +65,7 @@ systemctl restart display-manager.service
 log "Waiting for $DESKTOP_PROCESS to start for user: $GUI_LOGIN_USER"
 session_started=false
 for i in $(seq 1 "$WAIT_TIMEOUT"); do
-    mapfile -t current_pids < <(pgrep -u "$GUI_LOGIN_USER" -x "$DESKTOP_PROCESS")
+    mapfile -t current_pids < <(pgrep -u "$GUI_LOGIN_USER" -x "$DESKTOP_PROCESS" || true)
     for pid in "${current_pids[@]}"; do
         if [[ ! " ${pre_pids[*]} " =~ " ${pid} " ]]; then
             log "$DESKTOP_PROCESS detected after ${i}s (new PID $pid), waiting ${GRACE_PERIOD}s grace period"
@@ -74,8 +83,5 @@ fi
 
 sleep "$GRACE_PERIOD"
 
-# Clear temporary config file
-log "Removing autologin config"
-rm -f "$AUTOLOGIN_CONFIG_FILE"
-rm -f "/tmp/gui-login-proccess.lock"
+
 log "Done"
