@@ -50,11 +50,12 @@ The script should also work in other scenarios as long as you configure it corre
 
 ## Display manager support
 
-The script's config path, session name, and desktop process name need to
-match the display manager actually in use. Below are the presets for some
-supported combinations.
+The display manager's config path, session name, and desktop process name need to be configured at the top section of the script to match the display manager actually in use.
 
-### SDDM (KDE Plasma)
+Below are presets for some supported combinations.
+
+<details>
+<summary>SDDM (KDE Plasma)</summary>
 
 ```
 # Configuration
@@ -71,7 +72,10 @@ GRACE_PERIOD="2"
 POLL_INTERVAL="1"
 ```
 
-### Plasma Login Manager (KDE Plasma)
+</details>
+
+<details>
+<summary>Plasma Login Manager (KDE Plasma)</summary>
 
 ```
 # Configuration
@@ -88,7 +92,10 @@ GRACE_PERIOD="2"
 POLL_INTERVAL="1"
 ```
 
-### GDM (GNOME)
+</details>
+
+<details>
+<summary>GDM (GNOME)</summary>
 
 ```
 # Configuration
@@ -105,23 +112,16 @@ GRACE_PERIOD="2"
 POLL_INTERVAL="1"
 ```
 
-Caveats:
+**Caveats:**
 
-- Fedora and some other distros ship GDM without conf.d fragment
-  support. On those systems autologin must be set by editing
-  `/etc/gdm/custom.conf` in place (e.g. with `sed`), not by dropping a
-  standalone file. Check `gdm --version` and whether
-  `/etc/gdm3/conf.d` (or `/etc/gdm/conf.d`) exists before assuming the
-  fragment approach will work.
-- Because `custom.conf` is a shared file rather than a fragment, the
-  "write a new file, then delete it" cleanup pattern this script uses
-  does not translate directly - you'd need to save the original line(s)
-  and restore them instead of deleting a whole file.
-- Confirm the fragment directory is actually read on your GDM version;
-  some versions require a specific include directive in the main config
-  before conf.d fragments take effect at all.
+* Fedora and some other distros ship GDM without `conf.d` fragment support. On those systems autologin must be set by editing `/etc/gdm/custom.conf` in place.
+* Because `custom.conf` is a shared file rather than a fragment, the "write a new file, then delete it" cleanup pattern does not translate directly. Save the original lines and restore them instead.
+* Confirm that the fragment directory is actually read by your GDM version. Some versions require a specific include directive in the main configuration.
 
-### LightDM (XFCE, LXDE, MATE, Cinnamon)
+</details>
+
+<details>
+<summary>LightDM (XFCE, LXDE, MATE, Cinnamon)</summary>
 
 ```
 # Configuration
@@ -138,8 +138,10 @@ GRACE_PERIOD="2"
 POLL_INTERVAL="1"
 ```
 
-`SESSION` must match a valid `.desktop` file name (without extension) in
-`/usr/share/xsessions`.
+`SESSION` must match a valid `.desktop` file name (without the extension) in `/usr/share/xsessions`.
+
+</details>
+
 
 ## Init system support
 The script currently supports **systemd only** and assumes there is a **symlink** pointing `display-manager.service` to the current display manager service file, though it can be easily adapted to other systems by editing the `systemctl restart display-manager.service` line with the **command to restart the display manager**.
